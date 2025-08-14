@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2025 Schedule Calendar</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-blue-200 to-purple-200 min-h-screen flex flex-col items-center">
+
+    <div class="max-w-7xl w-full p-6">
+        <h1 class="text-3xl font-bold text-center text-white mb-6">2025 Schedule Calendar</h1>
+
+        <!-- Input Section -->
+        <div class="flex flex-col md:flex-row justify-center items-center gap-3 mb-6">
+            <input type="text" id="username" placeholder="Enter your name"
+                class="px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400">
+            <button onclick="checkTurn()"
+                class="bg-pink-500 text-white px-4 py-2 rounded-lg hover:bg-pink-600">Check your turns</button>
+        </div>
+
+        <!-- Today's Turn -->
+        <div id="todayTurn" class="text-center text-lg font-semibold text-white mb-6"></div>
+
+        <!-- Calendar -->
+        <div id="calendar" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </div>
+
+<script>
+const names = ["Mueez", "Manial", "Meerab"];
+
+// Generate full schedule for 2025
+function generateSchedule() {
+    let schedule = {};
+    let start = new Date(2025, 0, 1);
+    let nameIndex = 0;
+
+    for (let d = new Date(start); d.getFullYear() === 2025; d.setDate(d.getDate() + 1)) {
+        let key = d.toDateString();
+        schedule[key] = names[nameIndex];
+        nameIndex = (nameIndex + 1) % names.length;
+    }
+    return schedule;
+}
+
+const schedule = generateSchedule();
+
+function createCalendar(userName = "") {
+    const calendarDiv = document.getElementById("calendar");
+    calendarDiv.innerHTML = "";
+
+    const months = [...Array(12)].map((_, i) => new Date(2025, i, 1).toLocaleString('default', { month: 'long' }));
+    const today = new Date().toDateString();
+
+    months.forEach((month, monthIndex) => {
+        const firstDay = new Date(2025, monthIndex, 1).getDay();
+        const daysInMonth = new Date(2025, monthIndex + 1, 0).getDate();
+
+        const monthDiv = document.createElement("div");
+        monthDiv.className = "bg-white rounded-lg shadow p-4";
+
+        const title = document.createElement("h2");
+        title.className = "text-xl font-bold text-center mb-2 bg-blue-400 text-white rounded p-1";
+        title.textContent = month;
+        monthDiv.appendChild(title);
+
+        const daysGrid = document.createElement("div");
+        daysGrid.className = "grid grid-cols-7 gap-1 text-sm";
+
+        // Empty slots for first day offset
+        for (let i = 0; i < firstDay; i++) {
+            daysGrid.appendChild(document.createElement("div"));
+        }
+
+        // Fill days
+        for (let day = 1; day <= daysInMonth; day++) {
+            const date = new Date(2025, monthIndex, day);
+            const dateStr = date.toDateString();
+            const assignedName = schedule[dateStr];
+
+            const dayDiv = document.createElement("div");
+            dayDiv.className = "border rounded p-1 text-center flex flex-col items-center justify-center";
+
+            // Highlight today
+            if (dateStr === today) {
+                dayDiv.classList.add("bg-yellow-200", "font-bold");
+            }
+
+            // Highlight user days
+            if (userName && assignedName.toLowerCase() === userName.toLowerCase()) {
+                dayDiv.classList.add("bg-green-200");
+            }
+
+            dayDiv.innerHTML = `<span>${day}</span><span class="text-xs text-gray-600">${assignedName}</span>`;
+            daysGrid.appendChild(dayDiv);
+        }
+
+        monthDiv.appendChild(daysGrid);
+        calendarDiv.appendChild(monthDiv);
+    });
+}
+
+function checkTurn() {
+    const username = document.getElementById("username").value.trim();
+    const today = new Date().toDateString();
+    const todayName = schedule[today] || "N/A";
+    document.getElementById("todayTurn").textContent = `Today's Turn: ${todayName}`;
+    createCalendar(username);
+}
+
+// Initial load with no highlights
+createCalendar();
+</script>
+
+</body>
+</html>
